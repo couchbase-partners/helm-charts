@@ -85,3 +85,18 @@ tests:
       - equal:
           path: spec.template.spec.volumes[0].secret.secretName
           value: topsecret
+  - it: should set Deployment and Pod annotations
+    set:
+      admissionController:
+        annotations:
+          example.com/deployment: "true"
+        podAnnotations:
+          custom-pod-annotation: "true"
+    asserts:
+      - equal:
+          path: metadata.annotations
+          value:
+            example.com/deployment: "true"
+      - equal:
+          path: spec.template.metadata.annotations.custom-pod-annotation
+          value: "true"

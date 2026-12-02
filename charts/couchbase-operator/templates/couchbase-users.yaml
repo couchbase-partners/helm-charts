@@ -18,6 +18,10 @@ items:
   kind: CouchbaseGroup
   metadata:
     name: {{ $userName }}
+    {{- with $spec.annotations }}
+    annotations:
+      {{- toYaml . | nindent 6 }}
+    {{- end }}
     labels:
       cluster: {{ $clusterName }}
   spec:
@@ -29,6 +33,10 @@ items:
   kind: CouchbaseRoleBinding
   metadata:
     name: {{ $userName }}
+    {{- with $spec.annotations }}
+    annotations:
+      {{- toYaml . | nindent 6 }}
+    {{- end }}
   spec:
     subjects:
     - kind: CouchbaseUser
@@ -52,6 +60,10 @@ items:
   kind: CouchbaseUser
   metadata:
     name: {{ $user }}
+    {{- with $spec.annotations }}
+    annotations:
+      {{- toYaml . | nindent 6 }}
+    {{- end }}
     labels:
       cluster: {{ $clusterName }}
   spec:

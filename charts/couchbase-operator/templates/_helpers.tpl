@@ -264,7 +264,7 @@ Apply config name and append to server list
 Produce cluster config
 */}}
 {{- $spec := set $spec "servers" $servers  -}}
-{{- toYaml (omit $spec "name") | indent 2 -}}
+{{- toYaml (omit $spec "name" "annotations") | indent 2 -}}
 {{- end -}}
 
 

@@ -102,3 +102,25 @@ tests:
             key: "key"
             operator: "Exists"
             effect: "NoSchedule"
+  - it: should not set annotations by default
+    asserts:
+      - isNull:
+          path: metadata.annotations
+      - isNull:
+          path: spec.template.metadata.annotations
+  - it: should set Deployment and Pod annotations
+    set:
+      couchbaseOperator:
+        annotations:
+          example.com/deployment: "true"
+        podAnnotations:
+          example.com/pod: "true"
+    asserts:
+      - equal:
+          path: metadata.annotations
+          value:
+            example.com/deployment: "true"
+      - equal:
+          path: spec.template.metadata.annotations
+          value:
+            example.com/pod: "true"

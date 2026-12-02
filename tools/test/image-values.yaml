@@ -10,4 +10,4 @@ admissionController:
     tag: v1
 
 cluster:
-  image: couchbase/server:6.6.2
+  image: couchbase/server:8.0.4

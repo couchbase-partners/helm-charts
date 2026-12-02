@@ -13,10 +13,14 @@ items:
   kind: CouchbaseGroup
   metadata:
     name: {{ default $name $spec.name}}
+    {{- with $spec.annotations }}
+    annotations:
+      {{- toYaml . | nindent 6 }}
+    {{- end }}
     labels:
       cluster: {{ $clusterName }}
   spec:
-{{ omit $spec "name" | toYaml | indent 4 }}
+{{ omit $spec "name" "annotations" | toYaml | indent 4 }}
 {{- end }}
 {{- end }}
 {{- end }}
@@ -34,10 +38,14 @@ items:
   kind: CouchbaseRoleBinding
   metadata:
     name: {{ default $name $spec.name}}
+    {{- with $spec.annotations }}
+    annotations:
+      {{- toYaml . | nindent 6 }}
+    {{- end }}
     labels:
       cluster: {{ $clusterName }}
   spec:
-{{ omit $spec "name" | toYaml | indent 4 }}
+{{ omit $spec "name" "annotations" | toYaml | indent 4 }}
 {{- end }}
 {{- end }}
 {{- end }}
@@ -54,10 +62,14 @@ items:
   kind: CouchbaseScope
   metadata:
     name: {{ default $name $spec.name}}
+    {{- with $spec.annotations }}
+    annotations:
+      {{- toYaml . | nindent 6 }}
+    {{- end }}
     labels:
       cluster: {{ $clusterName }}
   spec:
-{{ omit $spec "name" | toYaml | indent 4 }}
+{{ omit $spec "name" "annotations" | toYaml | indent 4 }}
 {{- end }}
 {{- end }}
 {{- end }}
@@ -74,10 +86,14 @@ items:
   kind: CouchbaseScopeGroup
   metadata:
     name: {{ default $name $spec.name}}
+    {{- with $spec.annotations }}
+    annotations:
+      {{- toYaml . | nindent 6 }}
+    {{- end }}
     labels:
       cluster: {{ $clusterName }}
   spec:
-{{ omit $spec "name" | toYaml | indent 4 }}
+{{ omit $spec "name" "annotations" | toYaml | indent 4 }}
 {{- end }}
 {{- end }}
 {{- end }}
@@ -95,10 +111,14 @@ items:
   kind: CouchbaseCollectionGroup
   metadata:
     name: {{ default $name $spec.name}}
+    {{- with $spec.annotations }}
+    annotations:
+      {{- toYaml . | nindent 6 }}
+    {{- end }}
     labels:
       cluster: {{ $clusterName }}
   spec:
-{{ omit $spec "name" | toYaml | indent 4 }}
+{{ omit $spec "name" "annotations" | toYaml | indent 4 }}
 {{- end }}
 {{- end }}
 {{- end }}
@@ -114,9 +134,9 @@ items:
   kind: CouchbaseCollection
   metadata:
     name: {{ default $name $spec.name}}
-    {{- if hasKey $spec "annotations" }}
+    {{- with $spec.annotations }}
     annotations:
-      {{ $spec.annotations | toYaml | indent 4 }}
+      {{- toYaml . | nindent 6 }}
     {{- end }}
     labels:
       cluster: {{ $clusterName }}
