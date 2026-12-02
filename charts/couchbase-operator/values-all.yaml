@@ -27,7 +27,7 @@ couchbaseOperator:
   # -- Image specifies repository and tag of the Couchbase Operator container.
   image:
     repository: couchbase/operator
-    tag: 2.9.2
+    tag: 2.9.4
   # -- The policy for pulling images from the repository onto hosts.
   # The imagePullPolicy value defaults to IfNotPresent, which means
   # that images are only pulled if they’re not present on the Kubernetes node.
@@ -52,6 +52,10 @@ couchbaseOperator:
   tolerations: []
   # -- RBAC Scope of the Operator. Must be either 'Role' or 'ClusterRole'
   scope: Role
+  # -- Annotations to add to the Operator Deployment.
+  annotations: {}
+  # -- Annotations to add to the Operator Pod.
+  podAnnotations: {}
 
 # admissionController is the controller for couchbase admission controller
 # name is derived from chart
@@ -60,7 +64,7 @@ admissionController:
   # -- Image specifies repository and tag of the Couchbase Admission container.
   image:
     repository: couchbase/admission-controller
-    tag: 2.9.2
+    tag: 2.9.4
   # -- The policy for pulling images from the repository onto hosts.
   # The imagePullPolicy value defaults to IfNotPresent, which means
   # that images are only pulled if they’re not present on the Kubernetes node.
@@ -95,6 +99,10 @@ admissionController:
   # When scope is 'ClusterRole' the admission controller is able to validate resources
   # in all namespaces.  'Role' scope limits validation to a single a namespace.
   scope: ClusterRole
+  # -- Annotations to add to the Admission Controller Deployment.
+  annotations: {}
+  # -- Annotations to add to the Admission Controller Pod.
+  podAnnotations: {}
 
 # admissionService exposes validation to cluster. This service
 # is over https and certs are auto-generated based on `admissionService.name`.
@@ -137,13 +145,16 @@ coredns:
   - svc.cluster.local
   - cluster.local
 
-# -- CouchbaseBackups runs a job which preserves data into backups
+# -- CouchbaseBackups runs a job which preserves data into backups.
+# Each entry may set `annotations` to add metadata annotations to the CouchbaseBackup resource.
 backups: {}
 #
 # Uncomment to create a backup named 'my-backup'
 #
 #   default-backup:
 #     name: my-backup
+#     annotations:
+#       example.com/owner: team-a
 #     strategy: full_incremental
 #     full:
 #       schedule: "0 3 * * 0"
@@ -156,13 +167,16 @@ backups: {}
 #     logRetention: 24h
 #     size: 5Gi
 
-# CouchbaseBackupRestore restores data from backups
+# CouchbaseBackupRestore restores data from backups.
+# Each entry may set `annotations` to add metadata annotations to the CouchbaseBackupRestore resource.
 backuprestores: {}
 #
 # Uncomment to create a restore named 'my-restore'
 #
 #   default-restore:
 #     name: my-restore
+#     annotations:
+#       example.com/owner: team-a
 #     backup: my-backup
 #     repo: cb-example-2020-11-12T19_00_03
 #     start:
@@ -201,6 +215,10 @@ users: {}
 #     roles:
 #       - name: bucket_admin
 #         bucket: default
+#     # optional metadata annotations to add to the CouchbaseUser resource
+#     # (and the CouchbaseGroup/CouchbaseRoleBinding created when autobind is 'true')
+#     annotations:
+#       example.com/owner: team-a
 
 
 # --  Uncomment to create a "couchbasecollectiongroups" resource
@@ -211,6 +229,8 @@ collectiongroups: {}
 # # -- Name of the CouchbaseCollectionGroup to create. @default -- will be
 # # filled in as below
 # default:
+#   # -- Annotations to add to the CouchbaseCollectionGroup resource metadata.
+#   annotations: {}
 #   # -- MaxTTL defines how long a document is permitted to exist for, without
 #   # modification, until it is automatically deleted.  This field takes
 #   # precedence over any TTL defined at the bucket level.  This is a default,
@@ -237,6 +257,8 @@ collections: {}
 # # -- Name of the CouchbaseCollection to create. @default -- will be filled in
 # # as below
 # default:
+#   # -- Annotations to add to the CouchbaseCollection resource metadata.
+#   annotations: {}
 #   # -- MaxTTL defines how long a document is permitted to exist for, without
 #   # modification, until it is automatically deleted.  This field takes
 #   # precedence over any TTL defined at the bucket level.  This is a default,
@@ -267,6 +289,8 @@ scopegroups: {}
 # # -- Name of the CouchbaseScopeGroup to create. @default -- will be filled in
 # # as below
 # default:
+#   # -- Annotations to add to the CouchbaseScopeGroup resource metadata.
+#   annotations: {}
 #   # -- Collections defines how to collate collections included in this scope
 #   # or scope group. Any of the provided methods may be used to collate a set
 #   # of collections to manage.  Collated collections must have unique names,
@@ -293,6 +317,8 @@ scopes: {}
 # # -- Name of the CouchbaseScope to create. @default -- will be filled in as
 # # below
 # default:
+#   # -- Annotations to add to the CouchbaseScope resource metadata.
+#   annotations: {}
 #   # -- Collections defines how to collate collections included in this scope
 #   # or scope group. Any of the provided methods may be used to collate a set
 #   # of collections to manage.  Collated collections must have unique names,
@@ -321,6 +347,8 @@ scopes: {}
 # --  Uncomment to create a "couchbasegroups" resource
 groups: {}
 #  default:
+#    # -- Annotations to add to the CouchbaseGroup resource metadata.
+#    annotations: {}
 #    # -- LDAPGroupRef is a reference to an LDAP group.
 #    ldapGroupRef:
 #    # -- Roles is a list of roles that this group is granted.
@@ -461,6 +489,8 @@ groups: {}
 # --  Uncomment to create a "couchbaserolebindings" resource
 rolebindings: {}
 # default:
+#   # -- Annotations to add to the CouchbaseRoleBinding resource metadata.
+#   annotations: {}
 #   kind: CouchbaseRoleBinding
 #   # -- CouchbaseGroup being bound to subjects.
 #   roleRef:
@@ -507,6 +537,10 @@ syncGateway:
   labels: {}
   # -- Labels to apply to the pods
   podLabels: {}
+  # -- Annotations to apply to the deployment resource
+  annotations: {}
+  # -- Annotations to apply to the pods
+  podAnnotations: {}
   # -- Resources to apply to the pods
   resources: {}
   # -- Affinity to apply to the pods
@@ -581,7 +615,7 @@ syncGateway:
   # -- Image of the sync gateway container
   image:
     repository: couchbase/sync-gateway
-    tag: 3.2.2-enterprise
+    tag: 4.1.3-enterprise
   imagePullPolicy: IfNotPresent
   # -- Optional secret to use with prepoulated database config
   configSecret:
@@ -614,6 +648,9 @@ buckets:
     # enabling and disabling the access scanner. It is set to true by default.
     # This field is available in Couchbase Server 8.0.0 and later.
     accessScannerEnabled: true
+    # -- Annotations to add to the bucket resource metadata. Not part of the CRD
+    # spec, used only by Helm.
+    annotations: {}
     # -- AutoCompaction allows the configuration of auto-compaction settings,
     # including on what conditions disk space is reclaimed and when it is
     # allowed to run, on a per-bucket basis. If any of these fields are
@@ -902,6 +939,9 @@ buckets:
 # @default -- will be filled in as below
 # -- Controls the generation of the CouchbaseCluster CRD
 cluster:
+  # -- Annotations to add to the CouchbaseCluster resource metadata. Not part of
+  # the CRD spec, used only by Helm.
+  annotations: {}
   # -- AntiAffinity forces the Operator to schedule different Couchbase server
   # pods on different Kubernetes nodes.  Anti-affinity reduces the likelihood of
   # unrecoverable failure in the event of a node issue.  Use of anti-affinity is
@@ -964,7 +1004,7 @@ cluster:
     # backup/restore pods.
     annotations:
     # -- The Backup Image to run on backup pods.
-    image: couchbase/operator-backup:1.3.5
+    image: couchbase/operator-backup:1.6.1
     # -- ImagePullSecrets allow you to use an image from private repositories
     # and non-dockerhub ones.
     imagePullSecrets:
@@ -1605,7 +1645,7 @@ cluster:
   # server instances.  Updating this field will cause an automatic upgrade of
   # the cluster. Explicitly specifying the image for a server class will
   # override this value for the server class.
-  image: couchbase/server:8.0.0
+  image: couchbase/server:8.0.4
   # -- Logging defines Operator logging options.
   logging:
     # -- Used to manage the audit configuration directly
