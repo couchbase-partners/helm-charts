@@ -44,7 +44,7 @@ for more information about customizing and managing your charts.
 | admissionController.imagePullPolicy | string | `"IfNotPresent"` | The policy for pulling images from the repository onto hosts. The imagePullPolicy value defaults to IfNotPresent, which means that images are only pulled if they’re not present on the Kubernetes node. Values allowed are Always, IfNotPresent, and Never. |
 | admissionController.imagePullSecrets | list | `[]` | ImagePullSecrets is an optional list of references to secrets to use for pulling images |
 | admissionController.name | string | `"couchbase-admission-controller"` |  |
-| admissionController.nodeSelector | object | `{}` | Specify a node selection constraint for couchbase-admission-controller pod assignment. Ref: https://kubernetes.io/docs/user-guide/node-selection/ |
+| admissionController.nodeSelector | object | `{}` | Specify a node selection constraint for couchbase-admission-controller pod assignment. Ref: https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/ |
 | admissionController.resources | object | `{}` | Resource Limits and requests for Pod CPU and Memory |
 | admissionController.runAsNonRoot | bool | `true` | Specify whether to run as a non-root user. Running as non-root ensures least privilege. |
 | admissionController.scope | string | `"ClusterRole"` | RBAC Scope of the Admission Controller. Must be either 'Role' or 'ClusterRole'. When scope is 'ClusterRole' the admission controller is able to validate resources in all namespaces.  'Role' scope limits validation to a single a namespace. |
@@ -404,7 +404,7 @@ for more information about customizing and managing your charts.
 | couchbaseOperator.imagePullPolicy | string | `"IfNotPresent"` | The policy for pulling images from the repository onto hosts. The imagePullPolicy value defaults to IfNotPresent, which means that images are only pulled if they’re not present on the Kubernetes node. Values allowed are Always, IfNotPresent, and Never. |
 | couchbaseOperator.imagePullSecrets | list | `[]` | ImagePullSecrets is an optional list of references to secrets to use for pulling images. |
 | couchbaseOperator.name | string | `"couchbase-operator"` | Name of the couchbase operator Deployment |
-| couchbaseOperator.nodeSelector | object | `{}` | Specify a node selection constraint for couchbase-admission-operator pod assignment. -- Ref: https://kubernetes.io/docs/user-guide/node-selection/ |
+| couchbaseOperator.nodeSelector | object | `{}` | Specify a node selection constraint for couchbase-admission-operator pod assignment. -- Ref: https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/ |
 | couchbaseOperator.resources | object | `{}` | Resource Limits and requests for Pod CPU and Memory |
 | couchbaseOperator.scope | string | `"Role"` | RBAC Scope of the Operator. Must be either 'Role' or 'ClusterRole' |
 | couchbaseOperator.tolerations | list | `[]` | Tolerations are applied to pods, and allow (but do not require) the pods to schedule onto nodes with matching taints. |
