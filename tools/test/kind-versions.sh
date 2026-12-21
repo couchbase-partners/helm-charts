@@ -8,7 +8,7 @@ CHART_DIR=${CHART_DIR:-$SCRIPT_DIR/../../couchbase-operator}
 GENERATE_TEST=${GENERATE_TEST:-no}
 OPERATOR_IMAGE=${OPERATOR_IMAGE:-couchbase/couchbase-operator:v1}
 DAC_IMAGE=${DAC_IMAGE:-couchbase/couchbase-operator-admission:v1}
-SERVER_IMAGE=${SERVER_IMAGE:-couchbase/server:6.6.2}
+SERVER_IMAGE=${SERVER_IMAGE:-couchbase/server:8.0.4}
 SERVER_COUNT=${SERVER_COUNT:-3}
 MAX_ATTEMPTS=${MAX_ATTEMPTS:-18}
 

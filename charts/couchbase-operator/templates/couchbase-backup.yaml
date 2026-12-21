@@ -43,6 +43,14 @@ rules:
   - watch
   - patch
   - update
+- apiGroups:
+  - couchbase.com
+  resources:
+  - couchbasebackups/status
+  - couchbasebackuprestores/status
+  verbs:
+  - get
+  - update
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
@@ -71,10 +79,14 @@ items:
   kind: CouchbaseBackup
   metadata:
     name: {{ default $backup $spec.name}}
+    {{- with $spec.annotations }}
+    annotations:
+      {{- toYaml . | nindent 6 }}
+    {{- end }}
     labels:
       cluster: {{ include "couchbase-cluster.clustername" $rootScope }}
   spec:
-{{ omit $spec "name" | toYaml | indent 4 }}
+{{ omit $spec "name" "annotations" | toYaml | indent 4 }}
 {{- end }}
 {{- end }}
 {{- end }}
@@ -90,10 +102,14 @@ items:
   kind: CouchbaseBackupRestore
   metadata:
     name: {{ default $restore $spec.name}}
+    {{- with $spec.annotations }}
+    annotations:
+      {{- toYaml . | nindent 6 }}
+    {{- end }}
     labels:
       cluster: {{ include "couchbase-cluster.clustername" $rootScope }}
   spec:
-{{ omit $spec "name" | toYaml | indent 4 }}
+{{ omit $spec "name" "annotations" | toYaml | indent 4 }}
 {{- end }}
 {{- end }}
 {{- end }}

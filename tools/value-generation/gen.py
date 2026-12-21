@@ -143,6 +143,14 @@ def postProcessBucket(crd_value, value_map, comment_map) :
     # and we don't know which storage backend is being used.
     value_map[crd_value]['default'].pop('historyRetention', None)
 
+  # Remove continuousBackup from defaults since it requires Couchbase Server 8.5.0+ and the
+  # magma storage backend, and the admission controller rejects it otherwise (even when disabled).
+  value_map[crd_value]['default'].pop('continuousBackup', None)
+
+  # Helm-only metadata annotations for the bucket resource
+  value_map[crd_value]['default']['annotations'] = {}
+  comment_map[(crd_value, 'default', 'annotations')] = '-- Annotations to add to the bucket resource metadata. Not part of the CRD spec, used only by Helm.'
+
 def postProcessScope(crd_value, value_map, comment_map):
   value_map[crd_value]['default']['collections'] = []
   comment_map[(crd_value, 'default', 'collections')] += "\n Ref https://docs.couchbase.com/operator/current/resource/couchbasescope.html#couchbasescopes-spec-collections"
@@ -164,11 +172,11 @@ def postProcessCluster(crd_value, value_map, comment_map) :
     if expectedKey not in value_map[crd_value]:
       value_map[crd_value][expectedKey] = {}
 
-  value_map[crd_value]['backup']['image'] = 'couchbase/operator-backup:1.3.5'
+  value_map[crd_value]['backup']['image'] = 'couchbase/operator-backup:1.6.1'
   value_map[crd_value]['backup']['managed'] = True
 
   value_map[crd_value]['buckets']['managed'] = True
-  value_map[crd_value]['image'] = 'couchbase/server:8.0.0'
+  value_map[crd_value]['image'] = 'couchbase/server:8.0.4'
   comment_map[(crd_value, 'backup')] += "  Refer to the documentation for supported values https://docs.couchbase.com/operator/current/howto-backup.html#enable-automated-backup"
 
   value_map[crd_value]['networking']['adminConsoleServices'] = ['data']
@@ -217,6 +225,10 @@ def postProcessCluster(crd_value, value_map, comment_map) :
   value_map[crd_value]['name'] = None
   newCommentKey = [crd_value, 'name']
   comment_map[tuple(newCommentKey)] = '-- Name of the cluster, defaults to name of chart release'
+
+  value_map[crd_value]['annotations'] = {}
+  newCommentKey = [crd_value, 'annotations']
+  comment_map[tuple(newCommentKey)] = '-- Annotations to add to the CouchbaseCluster resource metadata. Not part of the CRD spec, used only by Helm.'
 
   # Removing some alpha features which are disabled by default
   value_map[crd_value]['networking']['adminConsoleServiceTemplate']['spec'].pop('allocateLoadBalancerNodePorts')

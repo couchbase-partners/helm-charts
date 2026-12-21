@@ -9,6 +9,10 @@ metadata:
     app.kubernetes.io/instance: {{ .Release.Name }}
     app.kubernetes.io/managed-by: {{ .Release.Service }}
     helm.sh/chart: {{ include "couchbase-operator.chart" . }}
+  {{- with .Values.couchbaseOperator.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
 spec:
   replicas: 1
   selector:
@@ -21,6 +25,10 @@ spec:
         app.kubernetes.io/instance: {{ .Release.Name }}
         app.kubernetes.io/component: "controller"
         app.kubernetes.io/part-of: "couchbase"
+      {{- with .Values.couchbaseOperator.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
     spec:
       serviceAccountName: {{ template "couchbase-operator.fullname" . }}
       imagePullSecrets:
@@ -124,7 +132,9 @@ rules:
   resources:
   - couchbaseclusters
   - couchbaseclusters/finalizers
+  - couchbaseclusters/status
   - couchbaseencryptionkeys
+  - couchbasecredentials
   verbs:
   - get
   - list
@@ -141,8 +151,10 @@ rules:
   - couchbaserolebindings
   - couchbasebackups
   verbs:
+  - get
   - list
   - watch
+  - patch
 - apiGroups:
   - couchbase.com
   resources:
@@ -154,22 +166,35 @@ rules:
   - couchbasecollections
   - couchbasecollectiongroups
   verbs:
+  - get
   - list
   - watch
   - create
   - update
+  - patch
 - apiGroups:
   - couchbase.com
   resources:
   - couchbasebackuprestores
+  - couchbasesnapshotbackuprestores
   verbs:
+  - get
   - list
   - watch
   - delete
+  - patch
+- apiGroups:
+  - couchbase.com
+  resources:
+  - couchbasesnapshotbackuprestores/finalizers
+  verbs:
+  - update
 - apiGroups:
   - couchbase.com
   resources:
   - couchbaseautoscalers
+  - couchbasesnapshotbackupruns
+  - couchbasesnapshotbackupruns/finalizers
   verbs:
   - get
   - list
@@ -178,11 +203,25 @@ rules:
   - update
   - delete
 - apiGroups:
-  - couchbase.com
+  - snapshot.storage.k8s.io
   resources:
-  - couchbaseclusters/status
+  - volumesnapshots
   verbs:
-  - update
+  - get
+  - list
+  - watch
+  - create
+  - delete
+- apiGroups:
+  - groupsnapshot.storage.k8s.io
+  resources:
+  - volumegroupsnapshots
+  verbs:
+  - get
+  - list
+  - watch
+  - create
+  - delete
 - apiGroups:
   - couchbase.com
   resources:
@@ -200,8 +239,13 @@ rules:
   - couchbasebackups/status
   - couchbasebackuprestores/status
   - couchbaseautoscalers/status
+  - couchbasecredentials/status
+  - couchbasesnapshotbackupruns/status
+  - couchbasesnapshotbackuprestores/status
   verbs:
+  - get
   - update
+  - patch
 - apiGroups:
   - ""
   resources:

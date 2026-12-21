@@ -13,9 +13,9 @@ items:
   kind: {{ default "CouchbaseBucket" $spec.kind }}
   metadata:
     name: {{ default $bucket $spec.resourceName }}
-    {{- if hasKey $spec "annotations" }}
+    {{- with $spec.annotations }}
     annotations:
-      {{ $spec.annotations | toYaml | indent 4 }}
+      {{- toYaml . | nindent 6 }}
     {{- end }}
     labels:
       cluster: {{ include "couchbase-cluster.clustername" $rootScope }}

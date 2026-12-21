@@ -10,6 +10,10 @@ metadata:
     app.kubernetes.io/instance: {{ .Release.Name }}
     app.kubernetes.io/managed-by: {{ .Release.Service }}
     helm.sh/chart: {{ include "couchbase-operator.chart" . }}
+  {{- with .Values.admissionController.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
 spec:
   replicas: 1
   selector:
@@ -24,6 +28,9 @@ spec:
         app.kubernetes.io/part-of: "couchbase"
       annotations:
         checksum/config: {{ printf "%s%s" $tls.clientCert $tls.clientKey | sha256sum }}
+        {{- with .Values.admissionController.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
     spec:
       imagePullSecrets:
       {{- range .Values.admissionController.imagePullSecrets }}
@@ -112,6 +119,7 @@ webhooks:
     operations:
     - CREATE
     - UPDATE
+    - DELETE
     resources:
     - couchbaseclusters
     - couchbasebuckets
@@ -129,6 +137,9 @@ webhooks:
     - couchbasescopes
     - couchbasescopegroups
     - couchbasemigrationreplications
+    - couchbaseencryptionkeys
+    - couchbasecredentials
+    - couchbasesnapshotbackuprestores
   sideEffects: None
   failurePolicy: Fail
   clientConfig:
@@ -200,6 +211,9 @@ rules:
   - couchbasescopegroups
   - couchbasemigrationreplications
   - couchbaseencryptionkeys
+  - couchbasecredentials
+  - couchbasesnapshotbackuprestores
+  - couchbasesnapshotbackupruns
   verbs:
   - get
   - list
